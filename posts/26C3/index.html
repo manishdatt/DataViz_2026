@@ -1,0 +1,614 @@
+---
+title: Time magazine Person of the Year
+author: Manish Datt
+date: '2026-12-15'
+description: Non-individual Person of the Year (1927-2026).
+image: time_person.png
+categories:
+- TidyTuesday
+layout: false
+slug: 26C3
+---
+
+<meta charset="UTF-8">
+
+<h2 class="text-2xl lg:text-3xl m-4">TidyTuesday dataset of <a
+    href="https://github.com/rfordatascience/tidytuesday/blob/main/data/2026/{{ date }}">{{ date }}</a></h2>
+
+<link href="https://cdn.jsdelivr.net/npm/tabulator-tables@6/dist/css/tabulator.min.css" rel="stylesheet">
+<style>
+  .snake-timeline-section {
+    margin: 2.5rem 1rem 2rem;
+    padding: 1.5rem;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 0.75rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  .snake-timeline-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  .snake-download-btn {
+    padding: 0.45rem 0.9rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #ffffff;
+    background-color: #dc2626;
+    border: none;
+    border-radius: 0.375rem;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.15s ease;
+  }
+
+  .snake-download-btn:hover:not(:disabled) {
+    background-color: #b91c1c;
+  }
+
+  .snake-download-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .snake-timeline-header h3 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #111827;
+  }
+
+  .snake-timeline-header p {
+    margin: 0;
+    font-size: 0.875rem;
+    color: #4b5563;
+  }
+
+  #snake-timeline-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    overflow: visible;
+  }
+
+  .snake-node {
+    cursor: pointer;
+  }
+
+  .snake-node .node-dot {
+    transition: transform 0.18s ease, fill 0.18s ease, stroke-width 0.18s ease;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .snake-node:hover .node-dot,
+  .snake-node.is-active .node-dot {
+    transform: scale(1.25);
+    fill: #b91c1c;
+    stroke-width: 4;
+  }
+
+  .snake-node:hover .node-year,
+  .snake-node.is-active .node-year {
+    fill: #ffffff;
+  }
+
+  .snake-node:focus {
+    outline: none;
+  }
+
+  .snake-detail-card {
+    margin-top: 1rem;
+    padding: 1rem 1.25rem;
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-left: 4px solid #dc2626;
+    border-radius: 0.5rem;
+  }
+
+  .snake-detail-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    margin-bottom: 0.45rem;
+  }
+
+  .snake-detail-year {
+    display: inline-block;
+    padding: 0.15rem 0.55rem;
+    background: #dc2626;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.8125rem;
+    border-radius: 9999px;
+  }
+
+  .snake-detail-name {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #111827;
+  }
+
+  .snake-detail-badge {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #6b7280;
+    background: #e5e7eb;
+    padding: 0.12rem 0.5rem;
+    border-radius: 9999px;
+  }
+
+  .snake-detail-notes {
+    margin: 0.35rem 0 0;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: #1f2937;
+  }
+
+  .snake-detail-runners {
+    margin: 0.45rem 0 0;
+    font-size: 0.8125rem;
+    color: #4b5563;
+  }
+</style>
+
+<div class="m-4">
+  <div id="time-person-table"></div>
+</div>
+
+<section class="snake-timeline-section" aria-labelledby="snake-timeline-title">
+  <div class="snake-timeline-header">
+    <div>
+      <h3 id="snake-timeline-title">Non-individual Time Person of the Year (1927&ndash;2026)</h3>
+      <p>Hover or click a node for details.</p>
+    </div>
+    <button id="download-snake-svg" type="button" class="snake-download-btn" disabled>Download SVG</button>
+  </div>
+  <svg id="snake-timeline-svg" viewBox="0 0 1100 720" role="img"
+    aria-label="Snake timeline of Group, idea or object Person of the Year entries"></svg>
+  <div id="snake-detail-card" class="snake-detail-card" aria-live="polite"></div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5/papaparse.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tabulator-tables@6/dist/js/tabulator.min.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const container = document.getElementById("time-person-table");
+
+    function wrapLabel(text, maxChars) {
+      const words = String(text || "").split(/\s+/);
+      const lines = [];
+      let current = "";
+
+      words.forEach(function (word) {
+        const candidate = current ? current + " " + word : word;
+        if (candidate.length <= maxChars) {
+          current = candidate;
+        } else {
+          if (current) lines.push(current);
+          current = word;
+        }
+      });
+      if (current) lines.push(current);
+      return lines;
+    }
+
+    const shortDescriptions = {
+      1950: "US troops in Korean War",
+      1956: "1956 Hungarian uprising",
+      1960: "15 U.S. science pioneers",
+      1966: "25 & under generation",
+      1968: "First humans to orbit Moon",
+      1969: "Silent majority Americans",
+      1975: "American feminist movement",
+      1982: "Machine of the Year",
+      1988: "Planet of the Year",
+      1993: "Oslo & Apartheid peacemakers",
+      2002: "Enron, WorldCom & FBI alerts",
+      2003: "U.S. forces in Iraq War",
+      2005: "Bono, Bill & Melinda Gates",
+      2006: "Web content creators",
+      2011: "Global grassroots protests",
+      2014: "West Africa Ebola responders",
+      2017: "MeToo movement voices",
+      2018: "Persecuted journalists",
+      2022: "Ukrainian resilience & aid",
+      2025: "Pioneers of the AI boom"
+    };
+
+    function getShortDescription(entry) {
+      if (shortDescriptions[entry.year]) return shortDescriptions[entry.year];
+      const text = String(entry.notes || "").trim();
+      return text.length > 34 ? text.slice(0, 31).trimEnd() + "..." : text;
+    }
+
+    function updateDetailCard(entry) {
+      const card = document.getElementById("snake-detail-card");
+      card.innerHTML = "";
+
+      const meta = document.createElement("div");
+      meta.className = "snake-detail-meta";
+
+      const yearEl = document.createElement("span");
+      yearEl.className = "snake-detail-year";
+      yearEl.textContent = entry.year;
+
+      const nameEl = document.createElement("span");
+      nameEl.className = "snake-detail-name";
+      nameEl.textContent = entry.name;
+
+      const badgeEl = document.createElement("span");
+      badgeEl.className = "snake-detail-badge";
+      badgeEl.textContent = entry.gender + (entry.times_named > 1 ? " \u00B7 Named " + entry.times_named + "\u00D7" : "");
+
+      meta.appendChild(yearEl);
+      meta.appendChild(nameEl);
+      meta.appendChild(badgeEl);
+      card.appendChild(meta);
+
+      if (entry.notes) {
+        const notesEl = document.createElement("p");
+        notesEl.className = "snake-detail-notes";
+        notesEl.textContent = entry.notes;
+        card.appendChild(notesEl);
+      }
+
+      if (entry.runners_up) {
+        const runnersEl = document.createElement("p");
+        runnersEl.className = "snake-detail-runners";
+        runnersEl.textContent = "Runners-up: " + entry.runners_up;
+        card.appendChild(runnersEl);
+      }
+    }
+
+    function renderSnakeTimeline(rows) {
+      const svg = document.getElementById("snake-timeline-svg");
+      const SVG_NS = "http://www.w3.org/2000/svg";
+
+      const groupEntries = rows
+        .filter(function (row) {
+          return row.gender && row.gender !== "Man" && row.gender !== "Woman";
+        })
+        .sort(function (a, b) {
+          return Number(a.year) - Number(b.year);
+        });
+
+      if (!groupEntries.length) return;
+
+      const cols = 5;
+      const totalRows = Math.ceil(groupEntries.length / cols);
+      const xLeft = 145;
+      const xRight = 955;
+      const xStep = (xRight - xLeft) / (cols - 1);
+      const yTop = 95;
+      const rowHeight = 144;
+      const arcRadius = rowHeight / 2;
+      const svgHeight = yTop + (totalRows - 1) * rowHeight + 75;
+
+      svg.setAttribute("viewBox", "0 0 1100 " + svgHeight);
+      svg.innerHTML = "";
+
+      const defs = document.createElementNS(SVG_NS, "defs");
+      const grad = document.createElementNS(SVG_NS, "linearGradient");
+      grad.setAttribute("id", "snake-grad");
+      grad.setAttribute("x1", "0%");
+      grad.setAttribute("y1", "0%");
+      grad.setAttribute("x2", "100%");
+      grad.setAttribute("y2", "100%");
+
+      [
+        { offset: "0%", color: "#f97316" },
+        { offset: "50%", color: "#dc2626" },
+        { offset: "100%", color: "#991b1b" }
+      ].forEach(function (stopDef) {
+        const stop = document.createElementNS(SVG_NS, "stop");
+        stop.setAttribute("offset", stopDef.offset);
+        stop.setAttribute("stop-color", stopDef.color);
+        grad.appendChild(stop);
+      });
+      defs.appendChild(grad);
+      svg.appendChild(defs);
+
+      const coords = groupEntries.map(function (entry, i) {
+        const r = Math.floor(i / cols);
+        const c = i % cols;
+        const isEvenRow = r % 2 === 0;
+        const x = isEvenRow ? xLeft + c * xStep : xRight - c * xStep;
+        const y = yTop + r * rowHeight;
+        return { entry: entry, x: x, y: y, row: r, col: c, dir: isEvenRow ? 1 : -1 };
+      });
+
+      const first = coords[0];
+      const last = coords[coords.length - 1];
+      const tailX = first.x - 65;
+      const headX = last.x + last.dir * 62;
+
+      const dParts = ["M " + tailX + " " + first.y, "L " + xRight + " " + yTop];
+      for (let r = 0; r < totalRows - 1; r++) {
+        const yNext = yTop + (r + 1) * rowHeight;
+        if (r % 2 === 0) {
+          dParts.push("A " + arcRadius + " " + arcRadius + " 0 0 1 " + xRight + " " + yNext);
+          if (r + 1 < totalRows - 1) {
+            dParts.push("L " + xLeft + " " + yNext);
+          }
+        } else {
+          dParts.push("A " + arcRadius + " " + arcRadius + " 0 0 0 " + xLeft + " " + yNext);
+          if (r + 1 < totalRows - 1) {
+            dParts.push("L " + xRight + " " + yNext);
+          }
+        }
+      }
+      dParts.push("L " + headX + " " + last.y);
+      const pathD = dParts.join(" ");
+
+      const trackOutline = document.createElementNS(SVG_NS, "path");
+      trackOutline.setAttribute("d", pathD);
+      trackOutline.setAttribute("fill", "none");
+      trackOutline.setAttribute("stroke", "#fee2e2");
+      trackOutline.setAttribute("stroke-width", "18");
+      trackOutline.setAttribute("stroke-linecap", "round");
+      svg.appendChild(trackOutline);
+
+      const snakeBody = document.createElementNS(SVG_NS, "path");
+      snakeBody.setAttribute("d", pathD);
+      snakeBody.setAttribute("fill", "none");
+      snakeBody.setAttribute("stroke", "url(#snake-grad)");
+      snakeBody.setAttribute("stroke-width", "8");
+      snakeBody.setAttribute("stroke-linecap", "round");
+      svg.appendChild(snakeBody);
+
+      const tailDot = document.createElementNS(SVG_NS, "circle");
+      tailDot.setAttribute("cx", tailX);
+      tailDot.setAttribute("cy", first.y);
+      tailDot.setAttribute("r", "5");
+      tailDot.setAttribute("fill", "#f97316");
+      svg.appendChild(tailDot);
+
+      const headGroup = document.createElementNS(SVG_NS, "g");
+      const headTipX = headX + last.dir * 18;
+      const headPoly = document.createElementNS(SVG_NS, "polygon");
+      headPoly.setAttribute(
+        "points",
+        headTipX + "," + last.y + " " + (headX - last.dir * 4) + "," + (last.y - 10) + " " + (headX - last.dir * 4) + "," + (last.y + 10)
+      );
+      headPoly.setAttribute("fill", "#991b1b");
+      headGroup.appendChild(headPoly);
+      svg.appendChild(headGroup);
+
+      for (let i = 0; i < coords.length - 1; i++) {
+        const curr = coords[i];
+        const next = coords[i + 1];
+        if (curr.row === next.row) {
+          const midX = (curr.x + next.x) / 2;
+          const chevron = document.createElementNS(SVG_NS, "polygon");
+          const dir = curr.dir;
+          chevron.setAttribute(
+            "points",
+            (midX + dir * 5) + "," + curr.y + " " + (midX - dir * 4) + "," + (curr.y - 4.5) + " " + (midX - dir * 4) + "," + (curr.y + 4.5)
+          );
+          chevron.setAttribute("fill", "#ffffff");
+          chevron.setAttribute("opacity", "0.9");
+          svg.appendChild(chevron);
+        }
+      }
+
+      const nodeElements = [];
+      coords.forEach(function (pt) {
+        const g = document.createElementNS(SVG_NS, "g");
+        g.setAttribute("class", "snake-node");
+        g.setAttribute("tabindex", "0");
+        g.setAttribute("role", "button");
+        g.setAttribute("aria-label", pt.entry.year + ": " + pt.entry.name);
+
+        const hasRing = pt.entry.year === 1950 || pt.entry.year === 2003 || pt.entry.times_named > 1;
+        if (hasRing) {
+          const halo = document.createElementNS(SVG_NS, "circle");
+          halo.setAttribute("cx", pt.x);
+          halo.setAttribute("cy", pt.y);
+          halo.setAttribute("r", "28");
+          halo.setAttribute("fill", "none");
+          halo.setAttribute("stroke", "#d97706");
+          halo.setAttribute("stroke-width", "2");
+          halo.setAttribute("stroke-dasharray", "3 2");
+          g.appendChild(halo);
+        }
+
+        const dot = document.createElementNS(SVG_NS, "circle");
+        dot.setAttribute("class", "node-dot");
+        dot.setAttribute("cx", pt.x);
+        dot.setAttribute("cy", pt.y);
+        dot.setAttribute("r", "22");
+        dot.setAttribute("fill", "#ffffff");
+        dot.setAttribute("stroke", "#dc2626");
+        dot.setAttribute("stroke-width", "3.5");
+        g.appendChild(dot);
+
+        const yearText = document.createElementNS(SVG_NS, "text");
+        yearText.setAttribute("class", "node-year");
+        yearText.setAttribute("x", pt.x);
+        yearText.setAttribute("y", pt.y);
+        yearText.setAttribute("dy", "0.35em");
+        yearText.setAttribute("text-anchor", "middle");
+        yearText.setAttribute("font-size", "12");
+        yearText.setAttribute("font-weight", "700");
+        yearText.setAttribute("fill", "#991b1b");
+        yearText.setAttribute("pointer-events", "none");
+        yearText.textContent = pt.entry.year;
+        g.appendChild(yearText);
+
+        const nameLines = wrapLabel(pt.entry.name, 18);
+        const nameLabel = document.createElementNS(SVG_NS, "text");
+        nameLabel.setAttribute("x", pt.x);
+        nameLabel.setAttribute("y", pt.y - 32 - (nameLines.length - 1) * 14);
+        nameLabel.setAttribute("text-anchor", "middle");
+        nameLabel.setAttribute("font-size", "12");
+        nameLabel.setAttribute("font-weight", "600");
+        nameLabel.setAttribute("fill", "#374151");
+
+        nameLines.forEach(function (line, lineIdx) {
+          const tspan = document.createElementNS(SVG_NS, "tspan");
+          tspan.setAttribute("x", pt.x);
+          tspan.setAttribute("dy", lineIdx === 0 ? "0" : "14");
+          tspan.textContent = line;
+          nameLabel.appendChild(tspan);
+        });
+        g.appendChild(nameLabel);
+
+        const descLines = wrapLabel(getShortDescription(pt.entry), 20);
+        const descLabel = document.createElementNS(SVG_NS, "text");
+        descLabel.setAttribute("x", pt.x);
+        descLabel.setAttribute("y", pt.y + 40);
+        descLabel.setAttribute("text-anchor", "middle");
+        descLabel.setAttribute("font-size", "11");
+        descLabel.setAttribute("font-weight", "400");
+        descLabel.setAttribute("fill", "#6b7280");
+
+        descLines.forEach(function (line, lineIdx) {
+          const tspan = document.createElementNS(SVG_NS, "tspan");
+          tspan.setAttribute("x", pt.x);
+          tspan.setAttribute("dy", lineIdx === 0 ? "0" : "13");
+          tspan.textContent = line;
+          descLabel.appendChild(tspan);
+        });
+        if (pt.entry.times_named > 1) {
+          const repeatTspan = document.createElementNS(SVG_NS, "tspan");
+          repeatTspan.setAttribute("x", pt.x);
+          repeatTspan.setAttribute("dy", "14");
+          repeatTspan.setAttribute("fill", "#d97706");
+          repeatTspan.setAttribute("font-weight", "600");
+          repeatTspan.textContent = "Repeat selection";
+          descLabel.appendChild(repeatTspan);
+        }
+        g.appendChild(descLabel);
+
+        function activateNode() {
+          nodeElements.forEach(function (el) {
+            el.classList.remove("is-active");
+          });
+          g.classList.add("is-active");
+          updateDetailCard(pt.entry);
+        }
+
+        g.addEventListener("mouseenter", activateNode);
+        g.addEventListener("click", activateNode);
+        g.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            activateNode();
+          }
+        });
+
+        nodeElements.push(g);
+        svg.appendChild(g);
+      });
+
+      nodeElements[0].classList.add("is-active");
+      updateDetailCard(coords[0].entry);
+
+      const downloadBtn = document.getElementById("download-snake-svg");
+      downloadBtn.disabled = false;
+      downloadBtn.onclick = function () {
+        const clone = svg.cloneNode(true);
+        const vb = (clone.getAttribute("viewBox") || "0 0 1100 638").split(/\s+/).map(Number);
+        const titleOffset = 52;
+        const exportWidth = vb[2];
+        const exportHeight = vb[3] + titleOffset;
+
+        clone.setAttribute("xmlns", SVG_NS);
+        clone.setAttribute("viewBox", "0 0 " + exportWidth + " " + exportHeight);
+        clone.setAttribute("width", exportWidth);
+        clone.setAttribute("height", exportHeight);
+        clone.setAttribute("font-family", "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif");
+        clone.querySelectorAll(".is-active").forEach(function (el) {
+          el.classList.remove("is-active");
+        });
+
+        const contentGroup = document.createElementNS(SVG_NS, "g");
+        contentGroup.setAttribute("transform", "translate(0, " + titleOffset + ")");
+        Array.from(clone.childNodes).forEach(function (node) {
+          if (node.nodeName && node.nodeName.toLowerCase() !== "defs") {
+            contentGroup.appendChild(node);
+          }
+        });
+        clone.appendChild(contentGroup);
+
+        const bg = document.createElementNS(SVG_NS, "rect");
+        bg.setAttribute("width", "100%");
+        bg.setAttribute("height", "100%");
+        bg.setAttribute("fill", "#ffffff");
+        clone.insertBefore(bg, clone.firstChild);
+
+        const pageTitle = document.getElementById("snake-timeline-title").textContent.trim();
+        const titleText = document.createElementNS(SVG_NS, "text");
+        titleText.setAttribute("x", String(exportWidth / 2));
+        titleText.setAttribute("y", "40");
+        titleText.setAttribute("text-anchor", "middle");
+        titleText.setAttribute("font-size", "22");
+        titleText.setAttribute("font-weight", "700");
+        titleText.setAttribute("fill", "#111827");
+        titleText.textContent = pageTitle;
+        clone.insertBefore(titleText, contentGroup);
+
+        const serializer = new XMLSerializer();
+        const svgSource = '<?xml version="1.0" encoding="UTF-8"?>\n' + serializer.serializeToString(clone);
+        const blob = new Blob([svgSource], { type: "image/svg+xml;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "time-person-group-timeline.svg";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      };
+    }
+
+    Papa.parse("time_person.csv", {
+      download: true,
+      header: true,
+      dynamicTyping: true,
+      skipEmptyLines: true,
+      complete: function (results) {
+        new Tabulator("#time-person-table", {
+          data: results.data,
+          layout: "fitColumns",
+          pagination: "local",
+          paginationSize: 20,
+          paginationSizeSelector: [10, 20, 50, 100, true],
+          movableColumns: true,
+          initialSort: [{ column: "year", dir: "asc" }],
+          columns: [
+            { title: "Year", field: "year", width: 90, sorter: "number", headerFilter: "input" },
+            { title: "Name", field: "name", minWidth: 180, widthGrow: 1.5, sorter: "string", headerFilter: "input" },
+            { title: "Times Named", field: "times_named", width: 130, hozAlign: "center", sorter: "number" },
+            {
+              title: "Gender",
+              field: "gender",
+              width: 170,
+              sorter: "string",
+              headerFilter: "list",
+              headerFilterParams: { valuesLookup: true, clearable: true }
+            },
+            { title: "Lifetime", field: "lifetime", minWidth: 130, widthGrow: 1, formatter: "textarea" },
+            { title: "Notes", field: "notes", minWidth: 300, widthGrow: 3, formatter: "textarea", headerFilter: "input" },
+            { title: "Runners-up", field: "runners_up", minWidth: 220, widthGrow: 2, formatter: "textarea", headerFilter: "input" }
+          ]
+        });
+
+        renderSnakeTimeline(results.data);
+      },
+      error: function (err) {
+        container.textContent = "Failed to load time_person.csv: " + err.message;
+      }
+    });
+  });
+</script>
