@@ -1,0 +1,770 @@
+---
+title: Reported Treasure Finds
+author: Manish Datt
+date: '2026-12-22'
+description: Areas with maximum treasure finds in the three countries.
+image: treasure.png
+categories:
+- TidyTuesday
+layout: false
+slug: 26C4
+---
+
+<meta charset="UTF-8">
+
+<h2 class="text-2xl lg:text-3xl m-4">TidyTuesday dataset of <a
+        href="https://github.com/rfordatascience/tidytuesday/blob/main/data/2026/{{ date }}">{{ date }}</a></h2>
+
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Treasure Finds</title>
+    <link href="https://cdn.jsdelivr.net/npm/tabulator-tables@6/dist/css/tabulator.min.css" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 2rem 1rem;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #f8fafc;
+            color: #0f172a;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+        }
+
+        .header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 0.5rem 1rem;
+            margin-bottom: 1rem;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .status {
+            margin: 0;
+            font-size: 0.875rem;
+            color: #475569;
+        }
+
+        .status.error {
+            color: #b91c1c;
+        }
+
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .toolbar input[type="search"] {
+            flex: 1 1 240px;
+            padding: 0.5rem 0.75rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 0.375rem;
+            font: inherit;
+            font-size: 0.875rem;
+        }
+
+        .toolbar button {
+            padding: 0.5rem 0.875rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 0.375rem;
+            background: #ffffff;
+            color: #0f172a;
+            font: inherit;
+            font-size: 0.875rem;
+            cursor: pointer;
+        }
+
+        .toolbar button:hover {
+            background: #f1f5f9;
+        }
+
+        .tabulator {
+            border: 1px solid #e2e8f0;
+            border-radius: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .chart-section {
+            margin-bottom: 1.75rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .chart-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .chart-header h2 {
+            margin: 0;
+            font-size: 1.125rem;
+            font-weight: 600;
+        }
+
+        .chart-subtitle {
+            margin: 0.2rem 0 0;
+            font-size: 0.85rem;
+            color: #475569;
+        }
+
+        .chart-controls {
+            display: inline-flex;
+            border: 1px solid #cbd5e1;
+            border-radius: 0.375rem;
+            overflow: hidden;
+        }
+
+        .chart-controls button {
+            padding: 0.375rem 0.75rem;
+            border: 0;
+            background: #ffffff;
+            color: #334155;
+            font: inherit;
+            font-size: 0.8125rem;
+            cursor: pointer;
+        }
+
+        .chart-controls button+button {
+            border-left: 1px solid #cbd5e1;
+        }
+
+        .chart-controls button.is-active {
+            background: #0f172a;
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .chart-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .chart-download-btn {
+            padding: 0.375rem 0.75rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 0.375rem;
+            background: #ffffff;
+            color: #0f172a;
+            font: inherit;
+            font-size: 0.8125rem;
+            cursor: pointer;
+        }
+
+        .chart-download-btn:hover:not(:disabled) {
+            background: #f1f5f9;
+        }
+
+        .chart-download-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        #max-timeline-chart {
+            width: 100%;
+            height: 420px;
+        }
+    </style>
+</head>
+
+<body>
+    <main class="container">
+        <div class="header">
+            <h1>Treasure Finds</h1>
+            <p id="table-status" class="status">Loading treasure.csv…</p>
+        </div>
+
+        <section class="chart-section" aria-labelledby="timeline-heading">
+            <div class="chart-header">
+                <div>
+                    <h2 id="timeline-heading">Area with Maximum Finds (n) Over Time</h2>
+                    <p id="chart-subtitle" class="chart-subtitle">Highest-count area per year, colored by country.</p>
+                </div>
+                <div class="chart-actions">
+                    <div class="chart-controls" role="group" aria-label="Timeline mode">
+                        <button id="mode-overall" type="button" class="is-active">Overall max</button>
+                        <button id="mode-by-country" type="button">Max by country</button>
+                    </div>
+                    <button id="download-chart-svg" type="button" class="chart-download-btn" disabled>Download
+                        SVG</button>
+                </div>
+            </div>
+            <div id="max-timeline-chart" role="img" aria-label="Timeline of area with maximum treasure finds by year">
+            </div>
+        </section>
+
+        <div class="toolbar">
+            <input id="global-search" type="search" placeholder="Search all columns…" aria-label="Search all columns">
+            <button id="clear-filters" type="button">Reset filters</button>
+        </div>
+
+        <div id="treasure-table"></div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/papaparse@5/papaparse.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tabulator-tables@6/dist/js/tabulator.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const statusEl = document.getElementById("table-status");
+            const searchEl = document.getElementById("global-search");
+            const clearBtn = document.getElementById("clear-filters");
+            const chartEl = document.getElementById("max-timeline-chart");
+            const subtitleEl = document.getElementById("chart-subtitle");
+            const modeOverallBtn = document.getElementById("mode-overall");
+            const modeCountryBtn = document.getElementById("mode-by-country");
+            const downloadSvgBtn = document.getElementById("download-chart-svg");
+            const timelineChart = echarts.init(chartEl, null, { renderer: "svg" });
+            let table = null;
+            let parsedRows = [];
+            let chartMode = "overall";
+
+            const COUNTRY_COLORS = {
+                "England": "#2563eb",
+                "Wales": "#dc2626",
+                "Northern Ireland": "#059669"
+            };
+            const FALLBACK_COLORS = ["#7c3aed", "#d97706", "#0891b2", "#db2777"];
+
+            function getCountryColor(country, index) {
+                return COUNTRY_COLORS[country] || FALLBACK_COLORS[index % FALLBACK_COLORS.length];
+            }
+
+            function wrapMoreThanThreeWords(text) {
+                const words = String(text || "").trim().split(/\s+/);
+                if (words.length <= 3) return text;
+                return words.slice(0, 2).join(" ") + "\n" + words.slice(2).join(" ");
+            }
+
+            function computeYearlyMaxima(rows, groupByCountry) {
+                const validRows = rows.filter(function (r) {
+                    return Number.isFinite(Number(r.Year)) && Number.isFinite(Number(r.n)) && r.Area && r.Country;
+                });
+
+                const buckets = new Map();
+                validRows.forEach(function (r) {
+                    const year = Number(r.Year);
+                    const n = Number(r.n);
+                    const key = groupByCountry ? year + "|" + r.Country : String(year);
+                    const current = buckets.get(key);
+                    if (!current || n > current.maxN) {
+                        buckets.set(key, { year: year, maxN: n, winners: [r] });
+                    } else if (n === current.maxN) {
+                        current.winners.push(r);
+                    }
+                });
+
+                const points = [];
+                buckets.forEach(function (entry) {
+                    const areas = Array.from(new Set(entry.winners.map(function (w) {
+                        return String(w.Area);
+                    }))).sort();
+                    const isZero = entry.maxN === 0;
+                    const shortLabel = isZero
+                        ? "none"
+                        : wrapMoreThanThreeWords(areas.length === 1 ? areas[0] : areas.length + " areas (tie)");
+
+                    points.push({
+                        year: entry.year,
+                        n: entry.maxN,
+                        area: isZero ? "none" : areas.join(", "),
+                        shortLabel: shortLabel,
+                        country: String(entry.winners[0].Country)
+                    });
+                });
+
+                return points.sort(function (a, b) {
+                    return a.year - b.year || a.country.localeCompare(b.country);
+                });
+            }
+
+            function buildTimelineOption(rows, mode, showLegend) {
+                const allCountries = Array.from(new Set(rows.map(function (r) { return r.Country; }).filter(Boolean))).sort();
+                const years = rows.map(function (r) { return Number(r.Year); }).filter(Number.isFinite);
+                const minYear = Math.min.apply(null, years);
+                const maxYear = Math.max.apply(null, years);
+
+                const groupByCountry = mode === "country";
+                const maxPoints = computeYearlyMaxima(rows, groupByCountry);
+
+                const walesByYear = new Map();
+                const niByYear = new Map();
+                const labelMeta = new Map();
+                const ENG_OFFSETS = [14, 38];
+                const TOP_OFFSETS = [14, 38, 62];
+                const BOTTOM_OFFSETS = [14, 38, 62];
+
+                if (groupByCountry) {
+                    maxPoints.forEach(function (p) {
+                        if (p.country === "Wales") walesByYear.set(p.year, p.n);
+                        if (p.country === "Northern Ireland") niByYear.set(p.year, p.n);
+                    });
+
+                    let engTopCount = 0;
+                    let lowTopCount = 0;
+                    let lowBottomCount = 0;
+
+                    maxPoints.forEach(function (p) {
+                        let pos = "top";
+                        let dist = 6;
+
+                        if (p.country === "England") {
+                            dist = ENG_OFFSETS[engTopCount % ENG_OFFSETS.length];
+                            engTopCount++;
+                        } else if (p.country === "Wales") {
+                            const niVal = niByYear.get(p.year);
+                            pos = (niVal !== undefined && p.n < niVal) ? "bottom" : "top";
+                            if (pos === "top") {
+                                dist = TOP_OFFSETS[lowTopCount % TOP_OFFSETS.length];
+                                lowTopCount++;
+                            } else {
+                                dist = BOTTOM_OFFSETS[lowBottomCount % BOTTOM_OFFSETS.length];
+                                lowBottomCount++;
+                            }
+                        } else if (p.country === "Northern Ireland") {
+                            const walesVal = walesByYear.get(p.year);
+                            pos = (walesVal !== undefined && p.n > walesVal) ? "top" : "bottom";
+                            if (pos === "top") {
+                                dist = TOP_OFFSETS[lowTopCount % TOP_OFFSETS.length];
+                                lowTopCount++;
+                            } else {
+                                dist = BOTTOM_OFFSETS[lowBottomCount % BOTTOM_OFFSETS.length];
+                                lowBottomCount++;
+                            }
+                        }
+
+                        labelMeta.set(p.year + "|" + p.country, { position: pos, distance: dist });
+                    });
+                }
+
+                const series = [];
+
+                if (groupByCountry) {
+                    const xGridMarks = [];
+                    for (let yr = Math.ceil(minYear / 5) * 5; yr <= maxYear; yr += 5) {
+                        xGridMarks.push({ xAxis: yr });
+                    }
+                    series.push({
+                        type: "line",
+                        silent: true,
+                        tooltip: { show: false },
+                        symbol: "none",
+                        lineStyle: { opacity: 0 },
+                        data: [[minYear, 0]],
+                        markLine: {
+                            symbol: ["none", "none"],
+                            silent: true,
+                            animation: false,
+                            lineStyle: { color: "#cbd5e1", type: "dotted", width: 1 },
+                            label: { show: false },
+                            data: xGridMarks
+                        },
+                        z: 0
+                    });
+                } else {
+                    const lineData = maxPoints.map(function (p) { return [p.year, p.n]; });
+                    series.push({
+                        name: "Timeline",
+                        type: "line",
+                        data: lineData,
+                        symbol: "none",
+                        silent: true,
+                        lineStyle: { color: "#cbd5e1", width: 2 },
+                        z: 1
+                    });
+                }
+
+                allCountries.forEach(function (country, idx) {
+                    const color = getCountryColor(country, idx);
+                    const countryPoints = maxPoints
+                        .filter(function (p) { return p.country === country; })
+                        .map(function (p) {
+                            const meta = labelMeta.get(p.year + "|" + p.country) || { position: "top", distance: 6 };
+                            return {
+                                value: [p.year, p.n],
+                                area: p.area,
+                                shortLabel: p.shortLabel,
+                                country: p.country,
+                                year: p.year,
+                                n: p.n,
+                                label: {
+                                    position: meta.position,
+                                    distance: meta.distance
+                                }
+                            };
+                        });
+
+                    if (groupByCountry) {
+                        const arrowData = countryPoints.map(function (pt) {
+                            const dir = pt.label.position === "top" ? -1 : 1;
+                            return [pt.year, pt.n, dir, pt.label.distance];
+                        });
+
+                        series.push({
+                            name: country,
+                            type: "custom",
+                            silent: true,
+                            tooltip: { show: false },
+                            encode: { x: 0, y: 1 },
+                            data: arrowData,
+                            z: 1,
+                            renderItem: function (params, api) {
+                                const coord = api.coord([api.value(0), api.value(1)]);
+                                const x = coord[0];
+                                const y = coord[1];
+                                const dir = api.value(2);
+                                const dist = api.value(3);
+                                const startY = y + dir * 5;
+                                const tipY = y + dir * (dist + 2);
+                                const shaftEndY = tipY - dir * 3.5;
+
+                                return {
+                                    type: "group",
+                                    children: [
+                                        {
+                                            type: "line",
+                                            shape: { x1: x, y1: startY, x2: x, y2: shaftEndY },
+                                            style: { stroke: color, lineWidth: 1, opacity: 0.35 }
+                                        },
+                                        {
+                                            type: "polygon",
+                                            shape: {
+                                                points: [
+                                                    [x, tipY],
+                                                    [x - 2.5, tipY - dir * 4],
+                                                    [x + 2.5, tipY - dir * 4]
+                                                ]
+                                            },
+                                            style: { fill: color, opacity: 0.35 }
+                                        }
+                                    ]
+                                };
+                            }
+                        });
+
+                        series.push({
+                            name: country,
+                            type: "line",
+                            data: countryPoints,
+                            symbol: "circle",
+                            symbolSize: 8,
+                            itemStyle: { color: color, borderColor: "#ffffff", borderWidth: 1.5 },
+                            lineStyle: { color: color, width: 2, opacity: 0.35 },
+                            label: {
+                                show: true,
+                                fontSize: 11,
+                                lineHeight: 12.5,
+                                color: color,
+                                formatter: function (params) {
+                                    return params.data.shortLabel;
+                                }
+                            },
+                            emphasis: { scale: 1.4 },
+                            z: 2
+                        });
+                    } else {
+                        series.push({
+                            name: country,
+                            type: "scatter",
+                            data: countryPoints,
+                            symbolSize: 11,
+                            itemStyle: { color: color, borderColor: "#ffffff", borderWidth: 1.5 },
+                            label: {
+                                show: true,
+                                position: "top",
+                                distance: 6,
+                                fontSize: 11,
+                                color: "#334155",
+                                formatter: function (params) {
+                                    return params.data.shortLabel;
+                                }
+                            },
+                            labelLayout: { hideOverlap: true },
+                            emphasis: { scale: 1.4 },
+                            z: 2
+                        });
+                    }
+                });
+
+                return {
+                    backgroundColor: "#ffffff",
+                    animation: showLegend,
+                    animationDuration: showLegend ? 350 : 0,
+                    title: groupByCountry
+                        ? {
+                            text: "Timeline showing areas with maximum treasure finds for {england|England}, {wales|Wales}, and {ni|Northern Ireland}",
+                            left: "center",
+                            top: 6,
+                            textStyle: {
+                                color: "#0f172a",
+                                fontSize: 16,
+                                fontWeight: 700,
+                                rich: {
+                                    england: { color: getCountryColor("England", 0), fontSize: 16, fontWeight: 700 },
+                                    wales: { color: getCountryColor("Wales", 1), fontSize: 16, fontWeight: 700 },
+                                    ni: { color: getCountryColor("Northern Ireland", 2), fontSize: 16, fontWeight: 700 }
+                                }
+                            }
+                        }
+                        : undefined,
+                    grid: groupByCountry
+                        ? { left: 64, right: 24, top: showLegend ? 90 : 64, bottom: 88 }
+                        : { left: 60, right: 24, top: showLegend ? 44 : 24, bottom: 34 },
+                    legend: showLegend
+                        ? {
+                            show: true,
+                            top: groupByCountry ? 34 : 4,
+                            data: allCountries
+                        }
+                        : { show: false },
+                    tooltip: {
+                        trigger: "item",
+                        formatter: function (params) {
+                            const d = params.data;
+                            if (!d || !d.area) return "";
+                            return (
+                                "<strong>" + d.year + "</strong><br>" +
+                                "Area: <strong>" + d.area + "</strong><br>" +
+                                "Country: " + d.country + "<br>" +
+                                "Finds (n): <strong>" + d.n.toLocaleString() + "</strong>"
+                            );
+                        }
+                    },
+                    xAxis: {
+                        type: "value",
+                        position: groupByCountry ? "top" : "bottom",
+                        axisLine: { show: false },
+                        min: minYear - 0.5,
+                        max: maxYear + 0.5,
+                        minInterval: 1,
+                        axisLabel: {
+                            color: "#475569",
+                            fontSize: 14,
+                            formatter: function (val) {
+                                return Number.isInteger(val) ? String(val) : "";
+                            }
+                        },
+                        splitLine: groupByCountry
+                            ? { show: false }
+                            : { lineStyle: { color: "#f1f5f9" } }
+                    },
+                    yAxis: {
+                        type: "value",
+                        max: groupByCountry ? 200 : undefined,
+                        name: "Counts",
+                        nameLocation: "middle",
+                        nameGap: groupByCountry ? 44 : 40,
+                        nameTextStyle: {
+                            color: "#475569",
+                            fontSize: groupByCountry ? 14 : 12
+                        },
+                        axisLabel: { color: "#475569", fontSize: 14 },
+                        splitLine: { lineStyle: { color: "#e2e8f0" } }
+                    },
+                    series: series
+                };
+            }
+
+            function renderTimelineChart(rows, mode) {
+                if (!rows.length) return;
+                const groupByCountry = mode === "country";
+                chartEl.style.height = groupByCountry ? "565px" : "420px";
+                timelineChart.resize();
+
+                subtitleEl.textContent = groupByCountry
+                    ? "Yearly maximum n within each country, colored by country (note: 2009–2011 absent in CSV)."
+                    : "Area with the highest n each year, colored by country (note: 2009–2011 absent in CSV).";
+
+                timelineChart.setOption(buildTimelineOption(rows, mode, true), true);
+            }
+
+            window.addEventListener("resize", function () {
+                timelineChart.resize();
+            });
+
+            modeOverallBtn.addEventListener("click", function () {
+                if (chartMode === "overall") return;
+                chartMode = "overall";
+                modeOverallBtn.classList.add("is-active");
+                modeCountryBtn.classList.remove("is-active");
+                renderTimelineChart(parsedRows, chartMode);
+            });
+
+            modeCountryBtn.addEventListener("click", function () {
+                if (chartMode === "country") return;
+                chartMode = "country";
+                modeCountryBtn.classList.add("is-active");
+                modeOverallBtn.classList.remove("is-active");
+                renderTimelineChart(parsedRows, chartMode);
+            });
+
+            downloadSvgBtn.addEventListener("click", function () {
+                if (!parsedRows.length) return;
+                const width = chartEl.clientWidth || 920;
+                const height = chartEl.clientHeight || (chartMode === "country" ? 565 : 420);
+                const exportEl = document.createElement("div");
+                exportEl.style.cssText = "position:fixed;left:-9999px;top:0;width:" + width + "px;height:" + height + "px;pointer-events:none;";
+                document.body.appendChild(exportEl);
+
+                const exportChart = echarts.init(exportEl, null, { renderer: "svg" });
+                let svgString = "";
+                try {
+                    const option = buildTimelineOption(parsedRows, chartMode, false);
+                    const currentOpt = timelineChart.getOption();
+                    if (currentOpt && currentOpt.legend && currentOpt.legend[0] && currentOpt.legend[0].selected) {
+                        option.legend = { show: false, selected: currentOpt.legend[0].selected };
+                    }
+                    exportChart.setOption(option, true);
+                    const svgEl = exportEl.querySelector("svg");
+                    svgString = typeof exportChart.renderToSVGString === "function"
+                        ? exportChart.renderToSVGString()
+                        : (svgEl ? '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(svgEl) : "");
+                } finally {
+                    exportChart.dispose();
+                    document.body.removeChild(exportEl);
+                }
+
+                if (!svgString) return;
+
+                const blob = new Blob([svgString], { type: "image/svg+xml;charset=utf-8" });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement("a");
+                link.href = url;
+                link.download = chartMode === "country" ? "treasure-max-by-country.svg" : "treasure-overall-max.svg";
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+            });
+
+            Papa.parse("treasure.csv", {
+                download: true,
+                header: true,
+                dynamicTyping: true,
+                skipEmptyLines: true,
+                complete: function (results) {
+                    if (!results.data || !results.data.length) {
+                        statusEl.textContent = "No data found in treasure.csv.";
+                        statusEl.classList.add("error");
+                        return;
+                    }
+
+                    parsedRows = results.data;
+                    renderTimelineChart(parsedRows, chartMode);
+                    downloadSvgBtn.disabled = false;
+
+                    table = new Tabulator("#treasure-table", {
+                        data: results.data,
+                        layout: "fitColumns",
+                        pagination: "local",
+                        paginationSize: 25,
+                        paginationSizeSelector: [10, 25, 50, 100, true],
+                        movableColumns: true,
+                        initialSort: [
+                            { column: "Year", dir: "desc" },
+                            { column: "Area", dir: "asc" }
+                        ],
+                        columns: [
+                            {
+                                title: "Area",
+                                field: "Area",
+                                sorter: "string",
+                                minWidth: 200,
+                                widthGrow: 2,
+                                headerFilter: "input",
+                                headerFilterPlaceholder: "Filter area…"
+                            },
+                            {
+                                title: "Country",
+                                field: "Country",
+                                sorter: "string",
+                                minWidth: 140,
+                                widthGrow: 1,
+                                headerFilter: "list",
+                                headerFilterParams: { valuesLookup: true, clearable: true },
+                                headerFilterPlaceholder: "All countries"
+                            },
+                            {
+                                title: "Year",
+                                field: "Year",
+                                sorter: "number",
+                                hozAlign: "right",
+                                width: 120,
+                                headerFilter: "input",
+                                headerFilterPlaceholder: "Year…"
+                            },
+                            {
+                                title: "n",
+                                field: "n",
+                                sorter: "number",
+                                hozAlign: "right",
+                                width: 120,
+                                headerFilter: "input",
+                                headerFilterPlaceholder: "Count…"
+                            }
+                        ]
+                    });
+
+                    table.on("dataFiltered", function (filters, rows) {
+                        statusEl.textContent = rows.length.toLocaleString() + " of " + results.data.length.toLocaleString() + " rows";
+                    });
+
+                    statusEl.textContent = results.data.length.toLocaleString() + " rows";
+                },
+                error: function (err) {
+                    statusEl.textContent = "Failed to load treasure.csv: " + (err && err.message ? err.message : err);
+                    statusEl.classList.add("error");
+                }
+            });
+
+            searchEl.addEventListener("input", function () {
+                if (!table) return;
+                const term = searchEl.value.trim().toLowerCase();
+                if (!term) {
+                    table.clearFilter();
+                    return;
+                }
+                table.setFilter(function (data) {
+                    return Object.values(data).some(function (val) {
+                        return String(val ?? "").toLowerCase().includes(term);
+                    });
+                });
+            });
+
+            clearBtn.addEventListener("click", function () {
+                searchEl.value = "";
+                if (!table) return;
+                table.clearFilter(true);
+            });
+        });
+    </script>
+</body>
