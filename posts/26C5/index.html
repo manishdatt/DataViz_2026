@@ -1,0 +1,1514 @@
+---
+title: Open Access Article Processing Charges
+author: Manish Datt
+date: '2026-12-29'
+description: Top countries by APC for all publishers.
+image: APC_country.png
+categories:
+- TidyTuesday
+layout: false
+slug: 26C5
+---
+
+
+<h2 class="text-2xl lg:text-3xl m-4" style="margin: 1em auto; width: max-content;">TidyTuesday dataset of <a
+        href="https://github.com/rfordatascience/tidytuesday/blob/main/data/2026/{{ date }}">{{ date }}</a></h2>
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Open Access Article Processing Charges</title>
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230969da'/%3E%3Cpath d='M7 10h18M7 16h18M7 22h18M13 10v12' stroke='%23fff' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E" />
+    <link href="https://cdn.jsdelivr.net/npm/tabulator-tables@6.3.1/dist/css/tabulator_modern.min.css"
+        rel="stylesheet" />
+    <style>
+        :root {
+            --bg: #f6f8fa;
+            --surface: #ffffff;
+            --border: #d8dee4;
+            --text: #1f2328;
+            --muted: #59636e;
+            --accent: #0969da;
+            --accent-hover: #0550ae;
+            --badge-bg: #eef4fc;
+            --danger: #cf222e;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 2rem 1.5rem 4rem;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1440px;
+            margin: 0 auto;
+        }
+
+        header.page-header {
+            margin-bottom: 1.75rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        header.page-header h1 {
+            margin: 0 0 0.4rem;
+            font-size: 1.85rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        header.page-header p {
+            margin: 0 0 1rem;
+            color: var(--muted);
+            font-size: 0.98rem;
+        }
+
+        nav.jump-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        nav.jump-links a {
+            display: inline-block;
+            padding: 0.35rem 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            background: var(--surface);
+            color: var(--accent);
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        nav.jump-links a:hover {
+            background: var(--badge-bg);
+            border-color: var(--accent);
+        }
+
+        section.table-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1.25rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 1px 2px rgba(31, 35, 40, 0.04);
+        }
+
+        .table-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-bottom: 0.85rem;
+        }
+
+        .table-title-group h2 {
+            margin: 0;
+            font-size: 1.25rem;
+            font-weight: 650;
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            flex-wrap: wrap;
+        }
+
+        .table-title-group .subtitle {
+            margin: 0.2rem 0 0;
+            font-size: 0.875rem;
+            color: var(--muted);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.15rem 0.55rem;
+            border-radius: 999px;
+            background: var(--badge-bg);
+            color: var(--accent);
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+
+        .table-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        button.btn {
+            padding: 0.38rem 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: var(--surface);
+            color: var(--text);
+            font-size: 0.84rem;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        button.btn:hover:not(:disabled) {
+            background: var(--bg);
+            border-color: #afb8c1;
+        }
+
+        button.btn-primary {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #ffffff;
+        }
+
+        button.btn-primary:hover:not(:disabled) {
+            background: var(--accent-hover);
+            border-color: var(--accent-hover);
+        }
+
+        button.btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .status {
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            background: var(--bg);
+            color: var(--muted);
+            font-size: 0.9rem;
+            margin-bottom: 0.75rem;
+            border: 1px dashed var(--border);
+        }
+
+        .status.error {
+            color: var(--danger);
+            background: #ffebe9;
+            border-color: #ff8182;
+            border-style: solid;
+        }
+
+        .tabulator-wrap {
+            width: 100%;
+        }
+
+        .tabulator {
+            font-size: 0.84rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+        }
+
+        .tabulator .tabulator-header .tabulator-col .tabulator-col-title {
+            font-weight: 600;
+        }
+
+        .chart-container {
+            width: 100%;
+            height: 480px;
+        }
+
+        .mode-toggle {
+            display: inline-flex;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .mode-toggle button {
+            border: none;
+            border-radius: 0;
+            border-right: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            padding: 0.35rem 0.7rem;
+            font-size: 0.82rem;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .mode-toggle button:last-child {
+            border-right: none;
+        }
+
+        .mode-toggle button.active {
+            background: var(--accent);
+            color: #ffffff;
+        }
+
+        .mode-toggle button:hover:not(.active) {
+            background: var(--bg);
+        }
+
+        .year-subplots-container {
+            width: 100%;
+            height: 560px;
+        }
+
+        .shared-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.7rem 1.25rem;
+            margin-bottom: 0.85rem;
+            font-size: 0.95rem;
+            color: var(--text);
+        }
+
+        .shared-legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+
+        .shared-legend-swatch {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border-radius: 3px;
+        }
+
+        .slider-control {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.3rem 0.7rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: var(--bg);
+            font-size: 0.84rem;
+            color: var(--text);
+        }
+
+        .slider-control input[type="range"] {
+            width: 120px;
+            cursor: pointer;
+            accent-color: var(--accent);
+        }
+
+        .slider-value {
+            min-width: 1.5rem;
+            text-align: center;
+            font-weight: 700;
+            color: var(--accent);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header class="page-header">
+            <h1>Open Access Article Processing Charges</h1>
+            <p>Interactive tables parsed from the three CSV datasets in this folder using PapaParse and rendered with
+                Tabulator.</p>
+            <nav class="jump-links" aria-label="Jump to table">
+                <a href="#section-apc">apc.csv (Journals)</a>
+                <a href="#section-oecd">oecd.csv (OECD Fields)</a>
+                <a href="#section-countries">countries.csv (Countries)</a>
+                <a href="#section-countries-chart">Top 3 Countries Chart</a>
+                <a href="#section-countries-years">Top N by Year Subplots</a>
+            </nav>
+        </header>
+
+        <section class="table-card" id="section-apc">
+            <div class="table-header">
+                <div class="table-title-group">
+                    <h2>
+                        Journal APC Data
+                        <span class="badge" id="count-apc">Loading...</span>
+                    </h2>
+                    <p class="subtitle">Source: <code>apc.csv</code> &mdash; article processing charges by journal,
+                        year, and open access status.</p>
+                </div>
+                <div class="table-actions">
+                    <button type="button" class="btn" id="reset-apc" disabled>Reset Filters</button>
+                    <button type="button" class="btn btn-primary" id="download-apc" disabled>Download CSV</button>
+                </div>
+            </div>
+            <div class="status" id="status-apc">Fetching and parsing <code>apc.csv</code>...</div>
+            <div class="tabulator-wrap">
+                <div id="table-apc"></div>
+            </div>
+        </section>
+
+        <section class="table-card" id="section-oecd">
+            <div class="table-header">
+                <div class="table-title-group">
+                    <h2>
+                        APCs by OECD Field
+                        <span class="badge" id="count-oecd">Loading...</span>
+                    </h2>
+                    <p class="subtitle">Source: <code>oecd.csv</code> &mdash; article processing charges grouped by
+                        major OECD field of science.</p>
+                </div>
+                <div class="table-actions">
+                    <button type="button" class="btn" id="reset-oecd" disabled>Reset Filters</button>
+                    <button type="button" class="btn btn-primary" id="download-oecd" disabled>Download CSV</button>
+                </div>
+            </div>
+            <div class="status" id="status-oecd">Waiting to load <code>oecd.csv</code>...</div>
+            <div class="tabulator-wrap">
+                <div id="table-oecd"></div>
+            </div>
+        </section>
+
+        <section class="table-card" id="section-countries">
+            <div class="table-header">
+                <div class="table-title-group">
+                    <h2>
+                        APCs by Country
+                        <span class="badge" id="count-countries">Loading...</span>
+                    </h2>
+                    <p class="subtitle">Source: <code>countries.csv</code> &mdash; fractional DOI counts and estimated
+                        APC totals by country.</p>
+                </div>
+                <div class="table-actions">
+                    <button type="button" class="btn" id="reset-countries" disabled>Reset Filters</button>
+                    <button type="button" class="btn btn-primary" id="download-countries" disabled>Download CSV</button>
+                </div>
+            </div>
+            <div class="status" id="status-countries">Waiting to load <code>countries.csv</code>...</div>
+            <div class="tabulator-wrap">
+                <div id="table-countries"></div>
+            </div>
+        </section>
+
+        <section class="table-card" id="section-countries-chart">
+            <div class="table-header">
+                <div class="table-title-group">
+                    <h2>
+                        Top 3 Countries by Total APC Lower per Publisher
+                        <span class="badge" id="chart-badge">Waiting for table...</span>
+                    </h2>
+                    <p class="subtitle" id="chart-subtitle">Aggregated from the <strong>APCs by Country</strong> table
+                        (sum of <code>apc_lower</code>). Updates automatically when table filters change.</p>
+                </div>
+                <div class="table-actions">
+                    <div class="mode-toggle" role="group" aria-label="Ranking mode">
+                        <button type="button" id="mode-global" class="active">Overall Top 3</button>
+                        <button type="button" id="mode-publisher">Top 3 per Publisher</button>
+                    </div>
+                </div>
+            </div>
+            <div class="status" id="status-chart">Waiting for <code>countries.csv</code> table to finish loading...
+            </div>
+            <div id="chart-countries" class="chart-container"></div>
+        </section>
+
+        <section class="table-card" id="section-countries-years">
+            <div class="table-header">
+                <div class="table-title-group">
+                    <h2>
+                        <span id="years-title-text">Top 3 Countries per Publisher by Year (2015&ndash;2018)</span>
+                        <span class="badge" id="years-badge">Waiting for table...</span>
+                    </h2>
+                    <p class="subtitle" id="years-subtitle">Single Apache ECharts figure with four year subplots sharing
+                        the Y-axis (publishers). Each row shows the top 3 countries (#1&ndash;#3) as bubbles whose
+                        <strong>area</strong> is proportional to the sum of <code>apc_lower</code> across all four
+                        years. Hover bubbles for exact country and USD values; updates automatically with table filters.
+                    </p>
+                </div>
+                <div class="table-actions">
+                    <label class="slider-control" for="topn-slider">
+                        <span>Top countries:</span>
+                        <input type="range" id="topn-slider" min="3" max="10" step="1" value="3" />
+                        <span class="slider-value" id="topn-value">3</span>
+                    </label>
+                    <button type="button" class="btn btn-primary" id="download-years-svg" disabled>Download SVG</button>
+                </div>
+            </div>
+            <div class="status" id="status-years">Waiting for <code>countries.csv</code> table to finish loading...
+            </div>
+            <div id="chart-years-subplots" class="year-subplots-container"></div>
+        </section>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tabulator-tables@6.3.1/dist/js/tabulator.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.6.0/dist/echarts.min.js"></script>
+    <script>
+        (function () {
+            const numberFmt = new Intl.NumberFormat("en-US");
+            const decimalFmt = new Intl.NumberFormat("en-US", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+            });
+
+            function formatInteger(cell) {
+                const val = cell.getValue();
+                if (val === null || val === undefined || val === "") return "";
+                const num = Number(val);
+                return Number.isNaN(num) ? val : numberFmt.format(num);
+            }
+
+            function formatDecimal(cell) {
+                const val = cell.getValue();
+                if (val === null || val === undefined || val === "") return "";
+                const num = Number(val);
+                return Number.isNaN(num) ? val : decimalFmt.format(num);
+            }
+
+            function formatWholeCurrency(cell) {
+                const val = cell.getValue();
+                if (val === null || val === undefined || val === "") return "";
+                const num = Number(val);
+                return Number.isNaN(num) ? val : "$" + numberFmt.format(num);
+            }
+
+            function parseCurrency(val) {
+                if (val === null || val === undefined) return -Infinity;
+                const s = String(val).trim();
+                if (s === "" || s === "$-" || s === "NA" || s === "NULL") return -Infinity;
+                const cleaned = s.replace(/[^0-9.-]/g, "");
+                const num = parseFloat(cleaned);
+                return Number.isNaN(num) ? -Infinity : num;
+            }
+
+            function currencySorter(a, b) {
+                const na = parseCurrency(a);
+                const nb = parseCurrency(b);
+                if (na === nb) return 0;
+                return na < nb ? -1 : 1;
+            }
+
+            function parseLeadingNumber(val) {
+                if (val === null || val === undefined) return null;
+                const match = String(val).trim().match(/^-?\d+(?:\.\d+)?/);
+                return match ? parseFloat(match[0]) : null;
+            }
+
+            function mixedNumberSorter(a, b) {
+                const na = parseLeadingNumber(a);
+                const nb = parseLeadingNumber(b);
+                if (na !== null && nb !== null) {
+                    if (na !== nb) return na < nb ? -1 : 1;
+                    return String(a).localeCompare(String(b));
+                }
+                if (na !== null) return 1;
+                if (nb !== null) return -1;
+                return String(a || "").localeCompare(String(b || ""));
+            }
+
+            function parseCsvWithPapa(url) {
+                return new Promise((resolve, reject) => {
+                    Papa.parse(url, {
+                        download: true,
+                        header: true,
+                        skipEmptyLines: true,
+                        transformHeader: (header) => header.trim(),
+                        complete: (results) => {
+                            resolve(results.data || []);
+                        },
+                        error: (err) => {
+                            reject(err);
+                        },
+                    });
+                });
+            }
+
+            function nextFrame() {
+                return new Promise((resolve) => setTimeout(resolve, 20));
+            }
+
+            function updateBadge(badgeEl, totalCount, filteredCount) {
+                if (filteredCount === totalCount) {
+                    badgeEl.textContent = numberFmt.format(totalCount) + " rows";
+                } else {
+                    badgeEl.textContent =
+                        numberFmt.format(filteredCount) + " / " + numberFmt.format(totalCount) + " rows";
+                }
+            }
+
+            async function initTable(config) {
+                const statusEl = document.getElementById(config.statusId);
+                const badgeEl = document.getElementById(config.countId);
+                const resetBtn = document.getElementById(config.resetId);
+                const downloadBtn = document.getElementById(config.downloadId);
+
+                statusEl.textContent = "Fetching and parsing " + config.file + "...";
+                await nextFrame();
+
+                let rows;
+                try {
+                    rows = await parseCsvWithPapa(config.file);
+                } catch (err) {
+                    statusEl.className = "status error";
+                    statusEl.textContent =
+                        "Failed to load " +
+                        config.file +
+                        ". Make sure you are serving this folder over HTTP (for example with Eleventy or a local server) rather than opening it via file://. Details: " +
+                        (err && err.message ? err.message : String(err));
+                    badgeEl.textContent = "Error";
+                    return null;
+                }
+
+                const totalRows = rows.length;
+                statusEl.textContent =
+                    "Rendering " + numberFmt.format(totalRows) + " rows from " + config.file + "...";
+                await nextFrame();
+
+                const selector = "#" + config.tableId;
+                const existing = Tabulator.findTable(selector);
+                if (existing && existing.length) {
+                    existing.forEach((instance) => instance.destroy());
+                }
+
+                const table = new Tabulator(selector, {
+                    data: rows,
+                    layout: config.layout || "fitData",
+                    pagination: true,
+                    paginationMode: "local",
+                    paginationSize: 10,
+                    paginationSizeSelector: [10, 25, 50, 100, 250],
+                    paginationCounter: "rows",
+                    movableColumns: true,
+                    placeholder: "No matching rows found",
+                    initialSort: config.initialSort || [],
+                    columns: config.columns,
+                });
+
+                table.on("dataFiltered", (_filters, filteredRows) => {
+                    updateBadge(badgeEl, totalRows, filteredRows.length);
+                });
+
+                table.on("tableBuilt", () => {
+                    statusEl.style.display = "none";
+                    updateBadge(badgeEl, totalRows, totalRows);
+                    resetBtn.disabled = false;
+                    downloadBtn.disabled = false;
+                });
+
+                resetBtn.addEventListener("click", () => {
+                    table.clearHeaderFilter();
+                    table.clearFilter(true);
+                });
+
+                downloadBtn.addEventListener("click", () => {
+                    const outName = config.file.replace(/\.csv$/i, "") + "_filtered.csv";
+                    table.download("csv", outName);
+                });
+
+                return table;
+            }
+
+            const apcConfig = {
+                file: "apc.csv",
+                tableId: "table-apc",
+                statusId: "status-apc",
+                countId: "count-apc",
+                resetId: "reset-apc",
+                downloadId: "download-apc",
+                layout: "fitData",
+                initialSort: [{ column: "apc_lower_total", dir: "desc" }],
+                columns: [
+                    { title: "ID", field: "sourceid-year-oa", headerFilter: "input", minWidth: 145 },
+                    { title: "Source ID", field: "source_id", sorter: "number", hozAlign: "right", headerFilter: "input", width: 105 },
+                    { title: "Source Title", field: "source_title", headerFilter: "input", minWidth: 200, maxWidth: 280, tooltip: true },
+                    { title: "Journal Name", field: "journal_name", headerFilter: "input", minWidth: 200, maxWidth: 280, tooltip: true },
+                    { title: "ISSN Print", field: "issn_print", headerFilter: "input", width: 115 },
+                    { title: "ISSN Online", field: "issn_e", headerFilter: "input", width: 115 },
+                    {
+                        title: "Publisher",
+                        field: "parent_publisher",
+                        headerFilter: "list",
+                        headerFilterParams: { valuesLookup: true, clearable: true, sort: "asc" },
+                        minWidth: 155,
+                    },
+                    {
+                        title: "OA Status",
+                        field: "oa_status",
+                        headerFilter: "list",
+                        headerFilterParams: { valuesLookup: true, clearable: true, sort: "asc" },
+                        width: 110,
+                    },
+                    {
+                        title: "Year",
+                        field: "pub_year",
+                        sorter: "number",
+                        hozAlign: "center",
+                        headerFilter: "list",
+                        headerFilterParams: { valuesLookup: true, clearable: true, sort: "asc" },
+                        width: 90,
+                    },
+                    { title: "DOIs", field: "n_doi", sorter: "number", hozAlign: "right", formatter: formatInteger, width: 95 },
+                    { title: "APC Lower Total", field: "apc_lower_total", sorter: "number", hozAlign: "right", formatter: formatWholeCurrency, width: 145 },
+                    { title: "APC Lower", field: "apc_lower", sorter: mixedNumberSorter, hozAlign: "right", headerFilter: "input", minWidth: 130 },
+                    { title: "APC Lower Source", field: "apc_lower_source", headerFilter: "input", minWidth: 140 },
+                    { title: "APC Upper Total", field: "apc_upper_total", sorter: "number", hozAlign: "right", formatter: formatWholeCurrency, width: 145 },
+                    { title: "APC Upper", field: "apc_upper", sorter: mixedNumberSorter, hozAlign: "right", headerFilter: "input", minWidth: 130 },
+                    { title: "APC Upper Source", field: "apc_upper_source", headerFilter: "input", minWidth: 140 },
+                    { title: "Notes", field: "notes", headerFilter: "input", minWidth: 180, maxWidth: 320, tooltip: true },
+                ],
+            };
+
+            const oecdConfig = {
+                file: "oecd.csv",
+                tableId: "table-oecd",
+                statusId: "status-oecd",
+                countId: "count-oecd",
+                resetId: "reset-oecd",
+                downloadId: "download-oecd",
+                layout: "fitDataStretch",
+                initialSort: [{ column: "apc_total", dir: "desc" }],
+                columns: [
+                    { title: "ID", field: "sourceid-year-oa", headerFilter: "input", minWidth: 145 },
+                    { title: "Source ID", field: "source_id", sorter: "number", hozAlign: "right", headerFilter: "input", width: 110 },
+                    {
+                        title: "Publisher",
+                        field: "parent_publisher",
+                        headerFilter: "list",
+                        headerFilterParams: { valuesLookup: true, clearable: true, sort: "asc" },
+                        minWidth: 155,
+                    },
+                    {
+                        title: "Year",
+                        field: "pub_year",
+                        sorter: "number",
+                        hozAlign: "center",
+                        headerFilter: "list",
+                        headerFilterParams: { valuesLookup: true, clearable: true, sort: "asc" },
+                        width: 90,
+                    },
+                    {
+                        title: "OA Status",
+                        field: "oa_status",
+                        headerFilter: "list",
+                        headerFilterParams: { valuesLookup: true, clearable: true, sort: "asc" },
+                        width: 110,
+                    },
+                    {
+                        title: "OECD Major Field",
+                        field: "oecd_major",
+                        headerFilter: "list",
+                        headerFilterParams: { valuesLookup: true, clearable: true, sort: "asc" },
+                        minWidth: 230,
+                    },
+                    { title: "DOIs", field: "n_dois", sorter: "number", hozAlign: "right", formatter: formatInteger, width: 105 },
+                    { title: "APC Lower", field: "apc_lower", sorter: mixedNumberSorter, hozAlign: "right", headerFilter: "input", minWidth: 135 },
+                    { title: "APC Total", field: "apc_total", sorter: "number", hozAlign: "right", formatter: formatWholeCurrency, minWidth: 140 },
+                ],
+            };
+
+            const countriesConfig = {
+                file: "countries.csv",
+                tableId: "table-countries",
+                statusId: "status-countries",
+                countId: "count-countries",
+                resetId: "reset-countries",
+                downloadId: "download-countries",
+                layout: "fitDataStretch",
+                initialSort: [{ column: "apc_total", dir: "desc" }],
+                columns: [
+                    { title: "ID", field: "sourceid-year-oa", headerFilter: "input", minWidth: 145 },
+                    { title: "Source ID", field: "source_id", sorter: "number", hozAlign: "right", headerFilter: "input", width: 110 },
+                    {
+                        title: "Publisher",
+                        field: "parent_publisher",
+                        headerFilter: "list",
+                        headerFilterParams: { valuesLookup: true, clearable: true, sort: "asc" },
+                        minWidth: 155,
+                    },
+                    {
+                        title: "Year",
+                        field: "pub_year",
+                        sorter: "number",
+                        hozAlign: "center",
+                        headerFilter: "list",
+                        headerFilterParams: { valuesLookup: true, clearable: true, sort: "asc" },
+                        width: 90,
+                    },
+                    {
+                        title: "OA Status",
+                        field: "oa_status",
+                        headerFilter: "list",
+                        headerFilterParams: { valuesLookup: true, clearable: true, sort: "asc" },
+                        width: 110,
+                    },
+                    { title: "Country", field: "country", headerFilter: "input", minWidth: 170 },
+                    { title: "DOIs", field: "n_dois", sorter: "number", hozAlign: "right", formatter: formatDecimal, width: 115 },
+                    { title: "APC Lower", field: "apc_lower", sorter: currencySorter, hozAlign: "right", headerFilter: "input", minWidth: 125 },
+                    { title: "APC Total", field: "apc_total", sorter: currencySorter, hozAlign: "right", minWidth: 145 },
+                ],
+            };
+
+            let countriesChart = null;
+            let chartMode = "global";
+            let countriesTableRef = null;
+            let chartUpdateTimer = null;
+
+            function formatCompactCurrency(val) {
+                if (val >= 1e9) return "$" + (val / 1e9).toFixed(2) + "B";
+                if (val >= 1e6) return "$" + (val / 1e6).toFixed(1) + "M";
+                if (val >= 1e3) return "$" + (val / 1e3).toFixed(0) + "K";
+                return "$" + numberFmt.format(Math.round(val));
+            }
+
+            function renderCountriesChart() {
+                if (!countriesTableRef) return;
+                const chartEl = document.getElementById("chart-countries");
+                const statusEl = document.getElementById("status-chart");
+                const badgeEl = document.getElementById("chart-badge");
+                const subtitleEl = document.getElementById("chart-subtitle");
+
+                const activeRows = countriesTableRef.getData("active");
+                const pubCountryTotals = new Map();
+                const globalCountryTotals = new Map();
+
+                for (let i = 0; i < activeRows.length; i++) {
+                    const row = activeRows[i];
+                    const pub = (row.parent_publisher || "").trim();
+                    const country = (row.country || "").trim();
+                    if (!pub || !country) continue;
+
+                    const parsed = parseCurrency(row.apc_lower);
+                    const val = parsed === -Infinity ? 0 : parsed;
+
+                    if (!pubCountryTotals.has(pub)) {
+                        pubCountryTotals.set(pub, new Map());
+                    }
+                    const cMap = pubCountryTotals.get(pub);
+                    cMap.set(country, (cMap.get(country) || 0) + val);
+
+                    globalCountryTotals.set(country, (globalCountryTotals.get(country) || 0) + val);
+                }
+
+                if (!countriesChart) {
+                    countriesChart = echarts.init(chartEl);
+                    window.addEventListener("resize", () => {
+                        if (countriesChart) countriesChart.resize();
+                    });
+                }
+
+                if (pubCountryTotals.size === 0) {
+                    statusEl.style.display = "block";
+                    statusEl.textContent = "No matching rows in APCs by Country to chart.";
+                    badgeEl.textContent = "0 publishers";
+                    countriesChart.clear();
+                    return;
+                }
+
+                statusEl.style.display = "none";
+
+                const colorPalette = ["#0969da", "#1a7f37", "#bf8700", "#8250df", "#cf222e", "#0550ae"];
+                let option;
+
+                if (chartMode === "global") {
+                    const top3Global = Array.from(globalCountryTotals.entries())
+                        .sort((a, b) => b[1] - a[1])
+                        .slice(0, 3)
+                        .map((entry) => entry[0]);
+
+                    const publishers = Array.from(pubCountryTotals.keys()).sort((a, b) => {
+                        const sumA = top3Global.reduce((acc, c) => acc + (pubCountryTotals.get(a).get(c) || 0), 0);
+                        const sumB = top3Global.reduce((acc, c) => acc + (pubCountryTotals.get(b).get(c) || 0), 0);
+                        return sumA - sumB;
+                    });
+
+                    badgeEl.textContent = publishers.length + " publishers";
+                    subtitleEl.innerHTML =
+                        "Overall top 3 countries by sum of <code>apc_lower</code>: <strong>" +
+                        top3Global.join(", ") +
+                        "</strong>. Updates automatically with table filters.";
+
+                    const series = top3Global.map((country, idx) => ({
+                        name: country,
+                        type: "bar",
+                        barMaxWidth: 24,
+                        itemStyle: {
+                            color: colorPalette[idx % colorPalette.length],
+                            borderRadius: [0, 3, 3, 0],
+                        },
+                        label: {
+                            show: true,
+                            position: "right",
+                            fontSize: 11,
+                            color: "#1f2328",
+                            formatter: (p) => (p.value > 0 ? formatCompactCurrency(p.value) : ""),
+                        },
+                        data: publishers.map((pub) => ({
+                            value: Math.round((pubCountryTotals.get(pub).get(country) || 0) * 100) / 100,
+                            countryName: country,
+                        })),
+                    }));
+
+                    option = {
+                        tooltip: {
+                            trigger: "axis",
+                            axisPointer: { type: "shadow" },
+                            formatter: (params) => {
+                                if (!params || !params.length) return "";
+                                const pub = params[0].axisValue;
+                                const lines = ["<strong>" + pub + "</strong>"];
+                                params.forEach((p) => {
+                                    const val = typeof p.value === "number" ? p.value : 0;
+                                    lines.push(
+                                        p.marker +
+                                        " " +
+                                        p.seriesName +
+                                        ": <strong>$" +
+                                        decimalFmt.format(val) +
+                                        "</strong>"
+                                    );
+                                });
+                                return lines.join("<br/>");
+                            },
+                        },
+                        legend: {
+                            top: 4,
+                            textStyle: { color: "#1f2328", fontSize: 12 },
+                        },
+                        grid: {
+                            left: 16,
+                            right: 84,
+                            top: 44,
+                            bottom: 36,
+                            containLabel: true,
+                        },
+                        xAxis: {
+                            type: "value",
+                            name: "Total APC Lower (USD)",
+                            nameLocation: "middle",
+                            nameGap: 24,
+                            axisLabel: {
+                                formatter: (val) => formatCompactCurrency(val),
+                                color: "#59636e",
+                            },
+                            splitLine: { lineStyle: { color: "#eef1f4" } },
+                        },
+                        yAxis: {
+                            type: "category",
+                            data: publishers,
+                            axisLabel: { color: "#1f2328", fontWeight: 500 },
+                            axisLine: { lineStyle: { color: "#d8dee4" } },
+                        },
+                        series: series,
+                    };
+                } else {
+                    const publishers = Array.from(pubCountryTotals.keys()).sort((a, b) => {
+                        const sumA = Array.from(pubCountryTotals.get(a).values())
+                            .sort((x, y) => y - x)
+                            .slice(0, 3)
+                            .reduce((acc, v) => acc + v, 0);
+                        const sumB = Array.from(pubCountryTotals.get(b).values())
+                            .sort((x, y) => y - x)
+                            .slice(0, 3)
+                            .reduce((acc, v) => acc + v, 0);
+                        return sumA - sumB;
+                    });
+
+                    const countryColors = new Map();
+                    let nextColor = 0;
+
+                    const rankData = [[], [], []];
+                    publishers.forEach((pub) => {
+                        const top3 = Array.from(pubCountryTotals.get(pub).entries())
+                            .sort((a, b) => b[1] - a[1])
+                            .slice(0, 3);
+                        for (let r = 0; r < 3; r++) {
+                            if (top3[r]) {
+                                const cName = top3[r][0];
+                                const cVal = Math.round(top3[r][1] * 100) / 100;
+                                if (!countryColors.has(cName)) {
+                                    countryColors.set(cName, colorPalette[nextColor % colorPalette.length]);
+                                    nextColor++;
+                                }
+                                rankData[r].push({
+                                    value: cVal,
+                                    countryName: cName,
+                                    itemStyle: {
+                                        color: countryColors.get(cName),
+                                        borderRadius: [0, 3, 3, 0],
+                                    },
+                                });
+                            } else {
+                                rankData[r].push({ value: 0, countryName: "—" });
+                            }
+                        }
+                    });
+
+                    badgeEl.textContent = publishers.length + " publishers";
+                    subtitleEl.innerHTML =
+                        "Each publisher's own top 3 countries by sum of <code>apc_lower</code> (bar color represents country). Updates automatically with table filters.";
+
+                    const rankNames = ["Rank #1", "Rank #2", "Rank #3"];
+                    const series = rankNames.map((rName, rIdx) => ({
+                        name: rName,
+                        type: "bar",
+                        barMaxWidth: 24,
+                        label: {
+                            show: true,
+                            position: "right",
+                            fontSize: 11,
+                            color: "#1f2328",
+                            formatter: (p) =>
+                                p.value > 0
+                                    ? p.data.countryName + " (" + formatCompactCurrency(p.value) + ")"
+                                    : "",
+                        },
+                        data: rankData[rIdx],
+                    }));
+
+                    option = {
+                        tooltip: {
+                            trigger: "axis",
+                            axisPointer: { type: "shadow" },
+                            formatter: (params) => {
+                                if (!params || !params.length) return "";
+                                const pub = params[0].axisValue;
+                                const lines = ["<strong>" + pub + "</strong>"];
+                                params.forEach((p) => {
+                                    const val = typeof p.value === "number" ? p.value : 0;
+                                    const cName = p.data && p.data.countryName ? p.data.countryName : "—";
+                                    lines.push(
+                                        p.marker +
+                                        " " +
+                                        p.seriesName +
+                                        " &mdash; " +
+                                        cName +
+                                        ": <strong>$" +
+                                        decimalFmt.format(val) +
+                                        "</strong>"
+                                    );
+                                });
+                                return lines.join("<br/>");
+                            },
+                        },
+                        legend: {
+                            show: false,
+                        },
+                        grid: {
+                            left: 16,
+                            right: 170,
+                            top: 24,
+                            bottom: 36,
+                            containLabel: true,
+                        },
+                        xAxis: {
+                            type: "value",
+                            name: "Total APC Lower (USD)",
+                            nameLocation: "middle",
+                            nameGap: 24,
+                            axisLabel: {
+                                formatter: (val) => formatCompactCurrency(val),
+                                color: "#59636e",
+                            },
+                            splitLine: { lineStyle: { color: "#eef1f4" } },
+                        },
+                        yAxis: {
+                            type: "category",
+                            data: publishers,
+                            axisLabel: { color: "#1f2328", fontWeight: 500 },
+                            axisLine: { lineStyle: { color: "#d8dee4" } },
+                        },
+                        series: series,
+                    };
+                }
+
+                countriesChart.setOption(option, true);
+            }
+
+            const chartYears = ["2015", "2016", "2017", "2018"];
+            let yearsSubplotChart = null;
+            let yearTopN = 3;
+            const extendedPalette = [
+                "#0969da", // blue
+                "#1a7f37", // green
+                "#bf8700", // amber
+                "#8250df", // purple
+                "#cf222e", // red
+                "#0e8a9c", // teal
+                "#d97706", // orange
+                "#57606a", // slate gray
+                "#db61a2", // pink
+                "#0284c7", // sky blue
+                "#65a30d", // lime
+                "#9a6700", // ochre
+                "#4f46e5", // indigo
+                "#e11d48", // crimson
+            ];
+            const fixedCountryColors = {
+                Sweden: "#eab308", // bright yellow (distinct from US green and Poland pink)
+            };
+
+            const countryShortNames = {
+                "United States": "USA",
+                "United Kingdom": "UK",
+            };
+
+            function shortCountryLabel(name) {
+                return countryShortNames[name] || name;
+            }
+
+            function renderYearGridCharts() {
+                if (!countriesTableRef) return;
+                const containerEl = document.getElementById("chart-years-subplots");
+                const statusEl = document.getElementById("status-years");
+                const overallBadge = document.getElementById("years-badge");
+                const titleTextEl = document.getElementById("years-title-text");
+                const subtitleEl = document.getElementById("years-subtitle");
+
+                const plotTitle =
+                    "Top " + yearTopN + " Countries per Publisher by Total APC";
+                titleTextEl.textContent =
+                    "Top " + yearTopN + " Countries per Publisher by Year (2015\u20132018)";
+                subtitleEl.innerHTML =
+                    "Single Apache ECharts figure with four year subplots sharing the Y-axis (publishers). Each row shows the top " +
+                    yearTopN +
+                    " countries (#1&ndash;#" +
+                    yearTopN +
+                    ") as bubbles whose <strong>area</strong> is proportional to the sum of <code>apc_lower</code> across all four years. Hover bubbles for exact country and USD values; updates automatically with table filters.";
+
+                const activeRows = countriesTableRef.getData("active");
+
+                const byYear = new Map();
+                const overallPubTotals = new Map();
+                let totalActiveRowsInYears = 0;
+                chartYears.forEach((yr) => byYear.set(yr, new Map()));
+
+                for (let i = 0; i < activeRows.length; i++) {
+                    const row = activeRows[i];
+                    const yr = String(row.pub_year || "").trim();
+                    if (!byYear.has(yr)) continue;
+                    const pub = (row.parent_publisher || "").trim();
+                    const country = (row.country || "").trim();
+                    if (!pub || !country) continue;
+
+                    const parsed = parseCurrency(row.apc_lower);
+                    const val = parsed === -Infinity ? 0 : parsed;
+
+                    const pubMap = byYear.get(yr);
+                    if (!pubMap.has(pub)) pubMap.set(pub, new Map());
+                    const cMap = pubMap.get(pub);
+                    cMap.set(country, (cMap.get(country) || 0) + val);
+
+                    overallPubTotals.set(pub, (overallPubTotals.get(pub) || 0) + val);
+                    totalActiveRowsInYears++;
+                }
+
+                if (!yearsSubplotChart) {
+                    yearsSubplotChart = echarts.init(containerEl, null, { renderer: "svg" });
+                    window.addEventListener("resize", () => {
+                        if (yearsSubplotChart) yearsSubplotChart.resize();
+                    });
+                }
+
+                const downloadYearsSvgBtn = document.getElementById("download-years-svg");
+
+                if (overallPubTotals.size === 0) {
+                    statusEl.style.display = "block";
+                    statusEl.textContent = "No matching rows for 2015–2018 in APCs by Country to chart.";
+                    overallBadge.textContent = "0 rows";
+                    downloadYearsSvgBtn.disabled = true;
+                    yearsSubplotChart.clear();
+                    return;
+                }
+
+                statusEl.style.display = "none";
+                overallBadge.textContent = numberFmt.format(totalActiveRowsInYears) + " rows";
+                downloadYearsSvgBtn.disabled = false;
+
+                // Shared Y-axis publisher order (ascending so highest is at top)
+                const publishers = Array.from(overallPubTotals.keys()).sort(
+                    (a, b) => overallPubTotals.get(a) - overallPubTotals.get(b)
+                );
+
+                // Collect all countries appearing in any publisher's top N in any year
+                const countryColors = new Map();
+                const topCountriesTotals = new Map();
+                let maxBarValue = 0;
+
+                chartYears.forEach((yr) => {
+                    const pubMap = byYear.get(yr);
+                    pubMap.forEach((cMap) => {
+                        const topList = Array.from(cMap.entries())
+                            .sort((a, b) => b[1] - a[1])
+                            .slice(0, yearTopN);
+                        topList.forEach(([cName, cVal]) => {
+                            topCountriesTotals.set(cName, (topCountriesTotals.get(cName) || 0) + cVal);
+                            if (cVal > maxBarValue) maxBarValue = cVal;
+                        });
+                    });
+                });
+
+                let colorIdx = 0;
+                Array.from(topCountriesTotals.entries())
+                    .sort((a, b) => b[1] - a[1])
+                    .forEach(([cName]) => {
+                        if (fixedCountryColors[cName]) {
+                            countryColors.set(cName, fixedCountryColors[cName]);
+                        } else {
+                            countryColors.set(
+                                cName,
+                                extendedPalette[colorIdx % extendedPalette.length]
+                            );
+                            colorIdx++;
+                        }
+                    });
+
+                // Build native ECharts bottom legend entries so they are included in SVG export
+                const legendItems = [];
+                const legendSeries = [];
+                countryColors.forEach((color, countryName) => {
+                    legendItems.push({
+                        name: countryName,
+                        icon: "circle",
+                        itemStyle: { color: color },
+                    });
+                    legendSeries.push({
+                        name: countryName,
+                        type: "scatter",
+                        silent: true,
+                        itemStyle: { color: color },
+                        data: [],
+                    });
+                });
+
+                // Scale bubble diameter by sqrt(value / maxBarValue) so bubble AREA is proportional to total APC
+                // Adjust max bubble size smoothly for 3..10 columns per subplot so bubbles don't crowd
+                const maxBubble = Math.max(22, Math.round(64 - yearTopN * 4.2));
+                const minBubble = Math.max(7, Math.round(maxBubble * 0.24));
+                const valueLabelFontSize =
+                    yearTopN === 3 ? 11 : yearTopN >= 8 ? 8.5 : yearTopN >= 6 ? 9 : 10;
+                const showValueLabels = yearTopN <= 7;
+
+                function getBubbleSize(val) {
+                    if (!val || val <= 0 || maxBarValue <= 0) return 0;
+                    return Math.max(
+                        minBubble,
+                        Math.round(Math.sqrt(val / maxBarValue) * maxBubble)
+                    );
+                }
+
+                const subplotLefts = ["13.5%", "34.5%", "55.5%", "76.5%"];
+                const subplotWidth = "18.5%";
+
+                const titles = [
+                    {
+                        text: plotTitle,
+                        left: "center",
+                        top: 8,
+                        textStyle: {
+                            fontSize: 20,
+                            fontWeight: 700,
+                            color: "#1f2328",
+                        },
+                    },
+                    ...chartYears.map((yr, i) => ({
+                        text: yr,
+                        left: parseFloat(subplotLefts[i]) + parseFloat(subplotWidth) / 2 + "%",
+                        top: 44,
+                        textAlign: "center",
+                        textStyle: {
+                            fontSize: 17,
+                            fontWeight: 650,
+                            color: "#1f2328",
+                        },
+                    })),
+                ];
+
+                const grids = chartYears.map((_yr, i) => ({
+                    left: subplotLefts[i],
+                    width: subplotWidth,
+                    top: 78,
+                    bottom: 84,
+                    containLabel: false,
+                }));
+
+                const rankLabels = Array.from({ length: yearTopN }, (_v, i) => "#" + (i + 1));
+
+                const xAxes = chartYears.map((_yr, i) => ({
+                    gridIndex: i,
+                    type: "category",
+                    data: rankLabels,
+                    axisLabel: {
+                        show: false,
+                    },
+                    axisTick: { show: false },
+                    splitLine: {
+                        show: true,
+                        lineStyle: { color: "#eef1f4", type: "dashed" },
+                    },
+                    axisLine: { show: false },
+                }));
+
+                const yAxes = chartYears.map((_yr, i) => ({
+                    gridIndex: i,
+                    type: "category",
+                    data: publishers,
+                    axisLabel: {
+                        show: i === 0,
+                        color: "#1f2328",
+                        fontSize: 14,
+                        fontWeight: 500,
+                    },
+                    axisTick: { show: false },
+                    splitLine: {
+                        show: true,
+                        lineStyle: { color: "#eef1f4" },
+                    },
+                    axisLine: { show: false },
+                }));
+
+                function adjustHexLightness(hex, amount) {
+                    const clean = hex.replace("#", "");
+                    const num = parseInt(clean, 16);
+                    const clamp = (v) => Math.max(0, Math.min(255, Math.round(v)));
+                    const r = clamp(((num >> 16) & 255) + amount);
+                    const g = clamp(((num >> 8) & 255) + amount);
+                    const b = clamp((num & 255) + amount);
+                    return (
+                        "#" +
+                        ((1 << 24) | (r << 16) | (g << 8) | b).toString(16).slice(1)
+                    );
+                }
+
+                function makeSphereGradient(hex) {
+                    const highlight = adjustHexLightness(hex, 115);
+                    const mid = hex;
+                    const shadow = adjustHexLightness(hex, -65);
+                    return new echarts.graphic.RadialGradient(0.34, 0.28, 0.72, [
+                        { offset: 0, color: highlight },
+                        { offset: 0.45, color: mid },
+                        { offset: 1, color: shadow },
+                    ]);
+                }
+
+                const series = [];
+                const rankNames = rankLabels.map((lbl) => "Rank " + lbl);
+
+                chartYears.forEach((yr, yIdx) => {
+                    const pubMap = byYear.get(yr);
+                    const bubbleData = [];
+                    const topLabelData = [];
+                    const seenInYear = new Set();
+
+                    // Iterate from topmost publisher downward so first occurrence lands near the top
+                    const topDownPublishers = [...publishers].reverse();
+
+                    topDownPublishers.forEach((pub) => {
+                        const cMap = pubMap.get(pub);
+                        const topList = cMap
+                            ? Array.from(cMap.entries())
+                                .sort((a, b) => b[1] - a[1])
+                                .slice(0, yearTopN)
+                            : [];
+
+                        for (let r = 0; r < yearTopN; r++) {
+                            if (topList[r] && topList[r][1] > 0) {
+                                const cName = topList[r][0];
+                                const cVal = Math.round(topList[r][1] * 100) / 100;
+                                const baseColor = countryColors.get(cName) || "#57606a";
+                                const bSize = getBubbleSize(cVal);
+                                bubbleData.push({
+                                    value: [rankLabels[r], pub, cVal],
+                                    countryName: cName,
+                                    year: yr,
+                                    publisher: pub,
+                                    rank: rankNames[r],
+                                    symbolSize: bSize,
+                                    itemStyle: {
+                                        color: makeSphereGradient(baseColor),
+                                        opacity: 0.96,
+                                        borderWidth: 0,
+                                        shadowBlur: 10,
+                                        shadowColor: "rgba(31, 35, 40, 0.24)",
+                                        shadowOffsetX: 1,
+                                        shadowOffsetY: 4,
+                                    },
+                                });
+
+                                if (!seenInYear.has(cName)) {
+                                    seenInYear.add(cName);
+                                    topLabelData.push({
+                                        value: [rankLabels[r], pub, cVal],
+                                        countryLabel: shortCountryLabel(cName),
+                                        symbolSize: bSize,
+                                        itemStyle: {
+                                            color: "rgba(0, 0, 0, 0)",
+                                            opacity: 1,
+                                            borderWidth: 0,
+                                        },
+                                        label: {
+                                            color: baseColor,
+                                        },
+                                    });
+                                }
+                            }
+                        }
+                    });
+
+                    series.push({
+                        name: yr,
+                        type: "scatter",
+                        xAxisIndex: yIdx,
+                        yAxisIndex: yIdx,
+                        label: {
+                            show: showValueLabels,
+                            position: "bottom",
+                            distance: 4,
+                            fontSize: valueLabelFontSize,
+                            color: "#1f2328",
+                            formatter: (p) =>
+                                p.data && p.data.value[2] > 0
+                                    ? formatCompactCurrency(p.data.value[2])
+                                    : "",
+                        },
+                        emphasis: {
+                            scale: 1.12,
+                            itemStyle: {
+                                opacity: 1,
+                                borderColor: "#1f2328",
+                                borderWidth: 1.5,
+                            },
+                        },
+                        data: bubbleData,
+                    });
+
+                    series.push({
+                        name: yr + " labels",
+                        type: "scatter",
+                        xAxisIndex: yIdx,
+                        yAxisIndex: yIdx,
+                        silent: true,
+                        z: 10,
+                        label: {
+                            show: true,
+                            position: "top",
+                            distance: 4,
+                            fontSize: yearTopN >= 6 ? 9 : 10,
+                            fontWeight: 600,
+                            color: "#1f2328",
+                            formatter: (p) => (p.data ? p.data.countryLabel : ""),
+                        },
+                        data: topLabelData,
+                    });
+                });
+
+                yearsSubplotChart.setOption(
+                    {
+                        backgroundColor: "#ffffff",
+                        title: titles,
+                        legend: {
+                            type: "plain",
+                            bottom: 10,
+                            left: "center",
+                            itemWidth: 12,
+                            itemHeight: 12,
+                            itemGap: 18,
+                            selectedMode: false,
+                            textStyle: {
+                                fontSize: 13,
+                                color: "#1f2328",
+                            },
+                            data: legendItems,
+                        },
+                        tooltip: {
+                            trigger: "item",
+                            textStyle: {
+                                fontSize: 13,
+                            },
+                            formatter: (p) => {
+                                if (!p || !p.data) return "";
+                                const d = p.data;
+                                return (
+                                    "<strong>" +
+                                    d.publisher +
+                                    " (" +
+                                    d.year +
+                                    ")</strong><br/>" +
+                                    p.marker +
+                                    " " +
+                                    d.rank +
+                                    " &mdash; " +
+                                    d.countryName +
+                                    ": <strong>$" +
+                                    decimalFmt.format(d.value[2]) +
+                                    "</strong>"
+                                );
+                            },
+                        },
+                        grid: grids,
+                        xAxis: xAxes,
+                        yAxis: yAxes,
+                        series: [...legendSeries, ...series],
+                    },
+                    true
+                );
+            }
+
+            function scheduleChartUpdate() {
+                clearTimeout(chartUpdateTimer);
+                chartUpdateTimer = setTimeout(() => {
+                    renderCountriesChart();
+                    renderYearGridCharts();
+                }, 120);
+            }
+
+            const topNSlider = document.getElementById("topn-slider");
+            const topNValueEl = document.getElementById("topn-value");
+            topNSlider.addEventListener("input", () => {
+                yearTopN = parseInt(topNSlider.value, 10) || 3;
+                topNValueEl.textContent = String(yearTopN);
+                renderYearGridCharts();
+            });
+
+            const downloadYearsSvgBtn = document.getElementById("download-years-svg");
+            downloadYearsSvgBtn.addEventListener("click", () => {
+                if (!yearsSubplotChart) return;
+                yearsSubplotChart.setOption({ legend: { show: false } });
+                const svgString = yearsSubplotChart.renderToSVGString();
+                yearsSubplotChart.setOption({ legend: { show: true } });
+                const blob = new Blob([svgString], { type: "image/svg+xml;charset=utf-8" });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement("a");
+                link.href = url;
+                link.download = "top_" + yearTopN + "_countries_by_year_2015_2018.svg";
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+            });
+
+            const modeGlobalBtn = document.getElementById("mode-global");
+            const modePublisherBtn = document.getElementById("mode-publisher");
+
+            modeGlobalBtn.addEventListener("click", () => {
+                if (chartMode === "global") return;
+                chartMode = "global";
+                modeGlobalBtn.classList.add("active");
+                modePublisherBtn.classList.remove("active");
+                renderCountriesChart();
+            });
+
+            modePublisherBtn.addEventListener("click", () => {
+                if (chartMode === "publisher") return;
+                chartMode = "publisher";
+                modePublisherBtn.classList.add("active");
+                modeGlobalBtn.classList.remove("active");
+                renderCountriesChart();
+            });
+
+            async function loadAll() {
+                await initTable(apcConfig);
+                await initTable(oecdConfig);
+                countriesTableRef = await initTable(countriesConfig);
+                if (countriesTableRef) {
+                    countriesTableRef.on("tableBuilt", () => {
+                        renderCountriesChart();
+                        renderYearGridCharts();
+                    });
+                    countriesTableRef.on("dataFiltered", () => {
+                        scheduleChartUpdate();
+                    });
+                    scheduleChartUpdate();
+                }
+            }
+
+            loadAll();
+        })();
+    </script>
+</body>
